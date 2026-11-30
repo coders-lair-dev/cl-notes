@@ -1,0 +1,55 @@
+{% macro render(nodes, activePath) %}
+    <ul>
+        {% for node in nodes %}
+            <li{% if node.path is same as(activePath) %} class="active"{% endif %}>
+                {% set url = notes_url_or_null(node.isDirectory ? 'directory_view' : 'note_view', node.path) %}
+                {% if node.isDirectory and node.children is not empty and url is not null %}
+                    <button type="button" class="app-tree-toggle" hidden
+                            data-tree-path="{{ node.path|e('html_attr') }}"
+                            aria-label="{{ 'tree.branch_label'|trans({'name': node.name}) }}" aria-expanded="true"></button>
+                {% endif %}
+                {{ node.isDirectory ? '📁' : '📄' }}
+                {% if url is not null %}
+                    <a href="{{ url }}">{{ node.name }}</a>
+                {% else %}
+                    {{ node.name }}
+                {% endif %}
+                {% if node.isDirectory and node.children is not empty %}
+                    {{ _self.render(node.children, activePath) }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{% macro header(query = '') %}
+    {% set unpushed = unpushed_count() %}
+    <div class="app-tree-header">
+        <h2>
+            <a href="{{ path('notes_index') }}">cl-notes</a>
+            {% if unpushed is not null and unpushed > 0 %}
+                <a href="{{ path('git_log') }}" class="app-unpushed"
+                   title="{{ 'git.unpushed_count'|trans({'count': unpushed}) }}">↑{{ unpushed }}</a>
+            {% endif %}
+        </h2>
+        {% set returnTo = {
+            returnRoute: app.current_route,
+            path: app.current_route_parameters.path ?? null,
+            activePath: app.request.query.all.activePath ?? null,
+            q: app.current_route == 'note_search' ? app.request.query.all.q ?? null : null,
+        }|filter(value => value is not null) %}
+        <form class="app-locale-form" aria-label="{{ 'locale.label'|trans }}" method="post" action="{{ path('ui_locale') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('ui_locale') }}">
+            <input type="hidden" name="returnTo" value="{{ returnTo|json_encode|e('html_attr') }}">
+            {% for locale in supported_locales %}
+                <button type="submit" name="locale" value="{{ locale }}" lang="{{ locale }}"
+                        aria-pressed="{{ locale == app.request.locale ? 'true' : 'false' }}">{{ locale|upper }}</button>
+            {% endfor %}
+        </form>
+    </div>
+    <form class="app-search-form" role="search" method="get" action="{{ path('note_search') }}">
+        <input type="search" name="q" value="{{ query }}" aria-label="{{ 'search.label'|trans }}"
+               placeholder="{{ 'search.label'|trans }}">
+        <button type="submit">{{ 'search.submit'|trans }}</button>
+    </form>
+{% endmacro %}

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% set statusKey = {
+    400: 'error.http.bad_request',
+    404: 'error.http.not_found',
+    405: 'error.http.method_not_allowed',
+    500: 'error.http.server',
+}[status_code] ?? 'error.http.generic' %}
+{% set csrfFailed = status_code == 400 and exception.previous and
+    exception.previous.class == 'App\\Domain\\Common\\Exception\\InvalidCsrfTokenException' %}
+
+{% block title %}{{ 'error.http.title'|trans({'code': status_code}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <main class="app-main app-error-page">
+        <h1>{{ 'error.http.title'|trans({'code': status_code}) }}</h1>
+        <p>{{ (csrfFailed ? 'error.csrf' : statusKey)|trans }}</p>
+        <a href="{{ path('notes_index') }}">{{ 'action.back_to_notes'|trans }}</a>
+    </main>
+{% endblock %}

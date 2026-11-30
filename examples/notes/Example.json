@@ -1,0 +1,6 @@
+{
+  "item": "paper lantern",
+  "quantity": 3,
+  "ready": true,
+  "locations": ["top shelf", "supply box"]
+}

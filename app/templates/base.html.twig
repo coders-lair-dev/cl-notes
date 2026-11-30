@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|replace({'_': '-'}) }}"
+      data-sidebar-label="{{ 'tree.sidebar_width'|trans }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}cl-notes{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script src="{{ asset('js/sidebar-resize.js') }}"></script>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+{% block body %}{% endblock %}
+<script src="{{ asset('js/tree-collapse.js') }}" defer></script>
+<script src="{{ asset('js/tree-scroll.js') }}" defer></script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

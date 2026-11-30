@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'directory.delete.title'|trans({'path': path}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>{{ 'directory.delete.title'|trans({'path': path}) }}</small>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('directory_view', path) }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        <p>
+            {{ 'directory.delete.prompt'|trans }}
+        </p>
+        <p>
+            <code>{{ path }}</code>
+        </p>
+        {% if canDelete %}
+            <form method="post" action="{{ notes_url('directory_delete', path) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('directory_delete_' ~ path) }}">
+
+                <p>
+                    <label for="confirmation">
+                        {{ 'directory.delete.confirm'|trans({'name': currentName}) }}
+                    </label><br>
+                    <input
+                        type="text"
+                        id="confirmation"
+                        name="confirmation"
+                        style="width: 100%; max-width: 480px;"
+                        autofocus
+                        autocomplete="off"
+                        required
+                    >
+                </p>
+                <p>
+                    <button type="submit">{{ 'action.delete'|trans }}</button>
+                </p>
+            </form>
+        {% else %}
+            <p>{{ 'directory.delete.unavailable'|trans }}</p>
+        {% endif %}
+    </main>
+{% endblock %}

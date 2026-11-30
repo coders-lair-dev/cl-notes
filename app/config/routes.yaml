@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+
+# Import routes declared with #[Route] on controllers.
+
+# Run bin/console debug:router from app/ to list registered routes.
+
+controllers:
+    resource: routing.controllers

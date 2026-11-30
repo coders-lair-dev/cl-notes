@@ -1,0 +1,4 @@
+when@dev:
+    debug:
+        # Send development dumps to the server started by bin/console server:dump.
+        dump_destination: "tcp://%env(VAR_DUMPER_SERVER)%"

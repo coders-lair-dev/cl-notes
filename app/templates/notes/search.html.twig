@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'search.title'|trans }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header(query) }}
+        {% if tree is empty %}
+            <p>{{ 'tree.empty'|trans }}</p>
+        {% else %}
+            {{ tree_macros.render(tree, '') }}
+        {% endif %}
+    </nav>
+
+    <main class="app-main app-search">
+        <h1>{{ 'search.heading'|trans }}</h1>
+        {% if invalidQuery %}
+            <p class="app-flash-error">{{ 'search.invalid_query'|trans({'limit': maxQueryLength}) }}</p>
+        {% elseif results is null %}
+            <p>{{ 'search.prompt'|trans }}</p>
+        {% else %}
+            {% if results.incomplete %}
+                <p class="app-flash-warning">{{ 'search.incomplete'|trans }}</p>
+            {% endif %}
+            {% if results.limited %}
+                <p>{{ 'search.limited'|trans({'count': results.matches|length}) }}</p>
+            {% endif %}
+            {% if results.matches is empty %}
+                <p>{{ (results.incomplete ? 'search.no_matches_partial' : 'search.no_matches')|trans }}</p>
+            {% else %}
+                <ul class="app-search-results">
+                    {% for result in results.matches %}
+                        <li>
+                            {% set url = notes_url_or_null('note_view', result.path) %}
+                            {% if url is not null %}
+                                <a href="{{ url }}">{{ result.path }}</a>
+                            {% else %}
+                                {{ result.path }}
+                            {% endif %}
+                            <small>{{ 'search.line'|trans({'line': result.line}) }}</small>
+                            <p class="app-search-snippet">{{ result.before }}<mark>{{ result.match }}</mark>{{ result.after }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+    </main>
+{% endblock %}

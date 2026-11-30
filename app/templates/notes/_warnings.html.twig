@@ -1,0 +1,3 @@
+{% if app.request.hasPreviousSession %}
+    {% include 'notes/_flash.html.twig' with {category: 'warning'} only %}
+{% endif %}

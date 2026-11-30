@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {% if tree is empty %}
+            <p>{{ 'tree.empty'|trans }}</p>
+        {% else %}
+            {{ tree_macros.render(tree, activePath ?? '') }}
+        {% endif %}
+    </nav>
+
+    <main class="app-main">
+        <h1>cl-notes</h1>
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+        <p>{{ 'tree.choose_note'|trans }}</p>
+    </main>
+{% endblock %}

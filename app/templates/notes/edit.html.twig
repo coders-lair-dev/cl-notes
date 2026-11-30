@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'note.edit.title'|trans({'path': path}) }} - cl-notes{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/editor-locale.js') }}"></script>
+{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>{{ 'note.edit.title'|trans({'path': path}) }}</small>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_view', path) }}">{{ 'action.cancel'|trans }}</a>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_raw', path, {download: 1}) }}">{{ 'action.download'|trans }}</a>
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        {% include 'notes/_warnings.html.twig' %}
+
+        <form method="post" action="{{ notes_url('note_replace', path) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('note_replace_' ~ path) }}">
+            <noscript><p>{{ 'note.edit.locale_reload'|trans }}</p></noscript>
+            <textarea
+                aria-label="{{ 'note.edit.content'|trans }}"
+                data-locale-confirm="{{ 'note.edit.locale_confirm'|trans }}"
+                name="content"
+                style="width: 100%; height: calc(100vh - 140px); font-family: monospace; font-size: 14px; padding: 8px;"
+                spellcheck="false"
+                autofocus
+            >{{ content }}</textarea>
+            <p>
+                <button type="submit">{{ 'action.save'|trans }}</button>
+            </p>
+        </form>
+    </main>
+{% endblock %}

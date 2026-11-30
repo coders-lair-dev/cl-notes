@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'directory.rename.title'|trans({'path': path}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>{{ 'directory.rename.title'|trans({'path': path}) }}</small>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('directory_view', path) }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        <form method="post" action="{{ notes_url('directory_rename', path) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('directory_rename_' ~ path) }}">
+
+            <p>
+                <label for="new_name">{{ 'directory.rename.name'|trans }}</label><br>
+                <input
+                    type="text"
+                    id="new_name"
+                    name="new_name"
+                    value="{{ currentName }}"
+                    style="width: 100%; max-width: 480px;"
+                    autofocus
+                    required
+                >
+            </p>
+            <p>
+                <small>
+                    {{ 'directory.rename.hint'|trans({'underscore': '_'}) }}
+                </small>
+            </p>
+            <p>
+                <button type="submit">{{ 'action.rename'|trans }}</button>
+            </p>
+        </form>
+    </main>
+{% endblock %}

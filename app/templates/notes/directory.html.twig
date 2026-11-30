@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ path == '' ? 'cl-notes' : path }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>
+                <a href="{{ path('notes_index') }}">cl-notes</a>
+                {% for crumb in breadcrumbs %}
+                    /
+                    {% if loop.last %}
+                        {{ crumb.name }}
+                    {% else %}
+                        <a href="{{ notes_url('directory_view', crumb.path) }}">{{ crumb.name }}</a>
+                    {% endif %}
+                {% endfor %}
+            </small>
+            &nbsp;|&nbsp;
+            {% if path == '' %}
+                <a href="{{ path('note_create_form_root') }}">{{ 'action.new_note'|trans }}</a>
+            {% else %}
+                <a href="{{ notes_url('note_create_form', path) }}">{{ 'action.new_note'|trans }}</a>
+            {% endif %}
+            &nbsp;|&nbsp;
+            {% if path == '' %}
+                <a href="{{ path('directory_create_form_root') }}">{{ 'action.new_directory'|trans }}</a>
+            {% else %}
+                <a href="{{ notes_url('directory_create_form', path) }}">{{ 'action.new_directory'|trans }}</a>
+            {% endif %}
+            {% if path != '' %}
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('directory_rename_form', path) }}">{{ 'action.rename'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('directory_delete_form', path) }}">{{ 'action.delete'|trans }}</a>
+            {% endif %}
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        {% include 'notes/_warnings.html.twig' %}
+
+        <h1>{% if path == '' %}cl-notes{% else %}{{ breadcrumbs|last.name }}{% endif %}</h1>
+
+        {% if entries is empty %}
+            <p><em>{{ (canDeleteEmptyDirectory ? 'directory.empty' : 'directory.no_visible_entries')|trans }}</em></p>
+        {% else %}
+            <table class="app-dir-table">
+                <tbody>
+                {% for entry in entries %}
+                    <tr>
+                        <td class="app-dir-name">
+                            {% set url = notes_url_or_null(entry.isDirectory ? 'directory_view' : 'note_view', entry.path) %}
+                            {{ entry.isDirectory ? '📁' : '📄' }}
+                            {% if url is not null %}
+                                <a href="{{ url }}">{{ entry.name }}</a>
+                            {% else %}
+                                {{ entry.name }}
+                            {% endif %}
+                        </td>
+                        <td class="app-dir-size">
+                            {% if not entry.isDirectory %}
+                                {{ entry.sizeBytes|format_size }}
+                            {% endif %}
+                        </td>
+                        <td class="app-dir-mtime">
+                            {{ entry.mtime|date('Y-m-d H:i') }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </main>
+{% endblock %}

@@ -1,0 +1,115 @@
+/* Style the Markdown tokens emitted by Prism.js to match the Wheat palette. */
+
+.app-source pre {
+    margin: 0;
+    padding: 16px 20px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-flat);
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    height: calc(100vh - 130px);
+}
+
+.app-source pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    display: block;
+    /* Preserve source indentation and line breaks for horizontal scrolling. */
+    white-space: pre;
+}
+
+.token.title,
+.token.title .token.punctuation {
+    color: #0058a3;
+    font-weight: 700;
+}
+
+/* Bold: **text** — marker dimmed, content bold */
+.token.bold {
+    font-weight: 700;
+}
+.token.bold .token.punctuation {
+    color: #88836f;
+    font-weight: 400;
+}
+
+.token.italic {
+    font-style: italic;
+}
+.token.italic .token.punctuation {
+    color: #88836f;
+    font-style: normal;
+}
+
+.token.list.punctuation {
+    color: #0058a3;
+    font-weight: 700;
+}
+
+.token.code,
+.token.code-snippet {
+    color: #6a4a1f;
+    background: #f5f1e6;
+    padding: 0 3px;
+}
+
+.token.code .token.punctuation {
+    color: #88836f;
+}
+
+.token.url,
+.token.url-reference {
+    color: #0058a3;
+}
+.token.url .token.url,
+.token.url .token.content {
+    color: #0058a3;
+}
+.token.url .token.operator,
+.token.url .token.string,
+.token.url .token.punctuation {
+    color: #88836f;
+}
+
+.token.blockquote.punctuation {
+    color: #88836f;
+    font-weight: 700;
+}
+
+.token.table-header {
+    color: #0058a3;
+    font-weight: 700;
+}
+.token.table .token.punctuation {
+    color: #88836f;
+}
+
+.token.hr {
+    color: #88836f;
+}
+
+.token.tag,
+.token.tag .token.punctuation,
+.token.tag .token.tag {
+    color: #88836f;
+}
+.token.tag .token.attr-name {
+    color: #5a5447;
+}
+.token.tag .token.attr-value {
+    color: #6a4a1f;
+}
+
+.token.comment {
+    color: #88836f;
+    font-style: italic;
+}
+
+.token.entity {
+    color: #6a4a1f;
+}

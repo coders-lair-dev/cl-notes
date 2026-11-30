@@ -1,0 +1,10 @@
+{% for message in app.flashes(category) %}
+    <p class="app-flash-{{ category }}"{% if category == 'warning' %} role="status"{% endif %}>
+        {% if message is iterable %}
+            {{ message.key|trans(message.parameters ?? {}) }}
+        {% else %}
+            {# Older sessions may carry raw diagnostic text, so only report the category. #}
+            {{ ('flash.legacy.' ~ category)|trans }}
+        {% endif %}
+    </p>
+{% endfor %}

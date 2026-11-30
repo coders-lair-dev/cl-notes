@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'note.create.title'|trans({'path': directoryPath == '' ? 'cl-notes' : directoryPath}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>
+                {{ 'note.create.location'|trans }}
+                {% if directoryPath == '' %}
+                    <a href="{{ path('notes_index') }}">cl-notes</a>
+                {% else %}
+                    <a href="{{ notes_url('directory_view', directoryPath) }}">{{ directoryPath }}</a>
+                {% endif %}
+            </small>
+            &nbsp;|&nbsp;
+            {% if directoryPath == '' %}
+                <a href="{{ path('notes_index') }}">{{ 'action.cancel'|trans }}</a>
+            {% else %}
+                <a href="{{ notes_url('directory_view', directoryPath) }}">{{ 'action.cancel'|trans }}</a>
+            {% endif %}
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        <form method="post" action="{{ notes_url('note_create', directoryPath) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('note_create_' ~ directoryPath) }}">
+
+            <p>
+                <label for="name">{{ 'note.create.name'|trans }}</label><br>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    style="width: 100%; max-width: 480px;"
+                    autofocus
+                    required
+                >
+            </p>
+            <p>
+                <small>{{ 'note.create.hint'|trans({'extension': '.md', 'underscore': '_'}) }}</small>
+            </p>
+            <p>
+                <button type="submit">{{ 'action.create'|trans }}</button>
+            </p>
+        </form>
+    </main>
+{% endblock %}

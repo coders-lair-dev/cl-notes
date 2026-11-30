@@ -1,0 +1,758 @@
+/* ========================================================================
+   FONTS
+   ======================================================================== */
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/Inter-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/Inter-Medium.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/Inter-Bold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+}
+
+
+/* ========================================================================
+   PALETTE — Win2k "Wheat" (warm grey, CHM-style)
+   ======================================================================== */
+
+:root {
+    /* Surfaces */
+    --bg-page: #ffffff;
+    --bg-panel: rgba(236, 233, 216, 0.18);
+    --bg-table-head: rgba(224, 220, 200, 0.2);
+    --bg-input: #ffffff;
+    --bg-code: rgba(245, 241, 230, 0.62);
+    --bg-row-alt: #f5f1e6;
+    --bg-selected: #316ac5; /* win2k selection blue */
+    --bg-hover: #ddd9c3;
+
+    /* Text */
+    --text: #0a0a0a;
+    --text-muted: #5a5447;
+    --text-inverse: #ffffff;
+    --text-link: #0058a3;
+
+    /* Borders */
+    --border-flat: #b5af9a;
+    --border-light: #ffffff; /* highlight (top-left of bevel) */
+    --border-dark: #88836f; /* shadow (bottom-right of bevel) */
+    --border-darker: #4a4636;
+
+    /* Typography */
+    --font-ui: 'Inter', 'Segoe UI', Tahoma, Verdana, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+
+/* ========================================================================
+   RESET & BASE
+   ======================================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg-page);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    display: grid;
+    grid-template-columns: var(--sidebar-width, min(350px, 50vw))
+        var(--sidebar-separator-width, 0px) minmax(0, 1fr);
+}
+
+.app-sidebar-separator {
+    grid-area: 1 / 2;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-flat);
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.app-sidebar-separator:hover,
+.is-resizing-sidebar .app-sidebar-separator {
+    background: var(--bg-hover);
+}
+
+.app-sidebar-separator:focus-visible {
+    outline: 2px solid var(--bg-selected);
+    outline-offset: -2px;
+}
+
+.is-resizing-sidebar {
+    cursor: col-resize;
+    user-select: none;
+}
+
+
+/* ========================================================================
+   TREE PANEL
+   ======================================================================== */
+
+.app-tree {
+    grid-area: 1 / 1;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-flat);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 14px;
+    font-size: 13px;
+}
+
+.app-tree h2 {
+    margin: 0 0 10px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-flat);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.app-tree h2 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.app-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.app-search-form input {
+    min-width: 0;
+    width: 100%;
+}
+
+.app-search-form button {
+    min-width: 0;
+    padding-inline: 6px;
+}
+
+.app-tree ul {
+    list-style: none;
+    padding-left: 14px;
+    margin: 0;
+}
+
+.app-tree > ul {
+    padding-left: 0;
+}
+
+.app-tree li {
+    margin: 1px 0;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.app-tree a {
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.app-tree a:hover {
+    text-decoration: underline;
+}
+
+.app-tree strong {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.app-tree li.active > a {
+    background: var(--bg-selected);
+    color: var(--text-inverse);
+    font-weight: 500;
+    padding: 1px 4px;
+    margin: 0 -4px;
+}
+
+.app-tree li.active > a:hover {
+    text-decoration: none;
+}
+
+.app-tree-toggle:not([hidden]) {
+    display: inline-grid;
+}
+
+.app-tree-toggle {
+    place-items: center;
+    vertical-align: middle;
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.app-tree-toggle::before {
+    content: "";
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid currentColor;
+}
+
+.app-tree-toggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+}
+
+.app-tree-toggle:hover {
+    background: var(--bg-hover);
+}
+
+.app-tree-toggle:focus-visible {
+    outline: 2px solid var(--bg-selected);
+    outline-offset: -2px;
+}
+
+.app-unpushed {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--text-inverse);
+    background: var(--bg-selected);
+    padding: 0 5px;
+    border-radius: 2px;
+    text-decoration: none;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.app-unpushed:hover {
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+
+/* ========================================================================
+   MAIN CONTENT
+   ======================================================================== */
+
+.app-main {
+    grid-area: 1 / 3;
+    overflow-y: auto;
+    padding: 0 28px 60px;
+    max-width: 100%;
+}
+
+.app-search {
+    overflow-wrap: anywhere;
+}
+
+.app-search-results {
+    list-style: none;
+    padding: 0;
+    max-width: 75ch;
+}
+
+.app-search-results li {
+    border-bottom: 1px solid var(--border-flat);
+    padding: 8px 0;
+}
+
+.app-search-results a {
+    color: var(--text-link);
+}
+
+.app-search-results small {
+    color: var(--text-muted);
+    margin-inline-start: 6px;
+}
+
+.app-search-snippet {
+    background: var(--bg-code);
+    font-family: var(--font-mono);
+    margin: 6px 0 0;
+    padding: 6px 8px;
+    white-space: pre-wrap;
+}
+
+.app-search-snippet mark {
+    background: var(--bg-selected);
+    color: var(--text-inverse);
+}
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 -28px 18px;
+    background: var(--bg-page);
+    border-bottom: 1px solid var(--border-flat);
+}
+
+.app-meta {
+    padding: 8px 28px 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.app-meta-secondary {
+    padding: 0 28px 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.app-meta-secondary small {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.app-meta a {
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.app-meta a:hover {
+    text-decoration: underline;
+}
+
+.app-meta small {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.app-flash-error {
+    padding: 8px 12px;
+    margin: 0 0 16px;
+    background: #fff3f0;
+    border: 1px solid #d4a4a4;
+    color: #8b3030;
+    font-size: 13px;
+}
+
+.app-flash-warning {
+    padding: 8px 12px;
+    margin: 0 0 16px;
+    background: var(--bg-row-alt);
+    border: 1px solid var(--border-dark);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.app-dir-list {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+}
+
+.app-dir-list li {
+    padding: 4px 0;
+    line-height: 1.5;
+}
+
+.app-dir-list a {
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.app-dir-list a:hover {
+    text-decoration: underline;
+}
+
+.app-dir-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.app-dir-table tr:hover td {
+    background: var(--bg-hover);
+}
+
+.app-dir-table td {
+    padding: 4px 12px 4px 0;
+    vertical-align: top;
+    border: 0;
+}
+
+.app-dir-name {
+    width: auto;
+}
+
+.app-dir-name a {
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.app-dir-name a:hover {
+    text-decoration: underline;
+}
+
+.app-dir-size {
+    width: 100px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.app-dir-mtime {
+    width: 150px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* ========================================================================
+   CONTENT TYPOGRAPHY — rendered markdown
+   ======================================================================== */
+
+.app-main article h1 {
+    margin: 0 0 16px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.app-main article h2 {
+    margin: 28px 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-flat);
+}
+
+.app-main article h3 {
+    margin: 22px 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.app-main article h4 {
+    margin: 18px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.app-main article p {
+    margin: 0 0 12px;
+    line-height: 1.65;
+}
+
+.app-main article ul,
+.app-main article ol {
+    margin: 0 0 12px;
+    padding-left: 26px;
+    line-height: 1.65;
+}
+
+.app-main article li {
+    margin: 4px 0;
+}
+
+.app-main article a {
+    color: var(--text-link);
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 88, 163, 0.4);
+    text-underline-offset: 2px;
+}
+
+.app-main article a:hover {
+    text-decoration-color: var(--text-link);
+}
+
+.app-main article blockquote {
+    margin: 14px 0;
+    padding: 8px 16px;
+    border-left: 3px solid var(--border-flat);
+    background: var(--bg-code);
+    color: var(--text-muted);
+}
+
+.app-main article hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--border-flat);
+}
+
+.app-main article code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--bg-code);
+    padding: 1px 5px;
+    border: 1px solid var(--border-flat);
+    border-radius: 0;
+}
+
+.app-main article pre {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: var(--bg-code);
+    border: 1px solid var(--border-flat);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.app-main article pre code {
+    background: none;
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+}
+
+/* Tables — GFM */
+.app-main article table {
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+}
+
+.app-main article th,
+.app-main article td {
+    padding: 6px 12px;
+    border: 1px solid var(--border-flat);
+    text-align: left;
+    vertical-align: top;
+}
+
+.app-main article th {
+    background: var(--bg-table-head);
+    font-weight: 700;
+}
+
+.app-main article tr:nth-child(even) td {
+    background: var(--bg-row-alt);
+}
+
+.app-main article {
+    max-width: 75ch;
+}
+
+
+/* ========================================================================
+   FORMS — Win2k 3D bevel for interactive elements
+   ======================================================================== */
+
+textarea,
+input[type="text"],
+input[type="search"] {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 6px 8px;
+    background: var(--bg-input);
+    color: var(--text);
+    border-top: 1px solid var(--border-dark);
+    border-left: 1px solid var(--border-dark);
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    outline: 1px solid var(--border-darker);
+    outline-offset: 0;
+    border-radius: 0;
+}
+
+textarea:focus,
+input:focus {
+    outline-color: var(--text-link);
+}
+
+textarea {
+    width: 100%;
+    height: calc(100vh - 130px);
+    line-height: 1.55;
+    resize: vertical;
+}
+
+button,
+input[type="submit"] {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 18px;
+    background: var(--bg-panel);
+    color: var(--text);
+    border-top: 1px solid var(--border-light);
+    border-left: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-dark);
+    border-bottom: 1px solid var(--border-dark);
+    outline: 1px solid var(--border-darker);
+    cursor: pointer;
+    border-radius: 0;
+    min-width: 75px;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background: var(--bg-hover);
+}
+
+button:active,
+input[type="submit"]:active {
+    /* Inverted bevel — "pressed" look */
+    border-top-color: var(--border-dark);
+    border-left-color: var(--border-dark);
+    border-right-color: var(--border-light);
+    border-bottom-color: var(--border-light);
+}
+
+
+/* ========================================================================
+   SCROLLBARS — warm, in line with wheat panel
+   ======================================================================== */
+
+.app-tree::-webkit-scrollbar,
+.app-main::-webkit-scrollbar,
+textarea::-webkit-scrollbar,
+pre::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+.app-tree::-webkit-scrollbar-track,
+.app-main::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track,
+pre::-webkit-scrollbar-track {
+    background: var(--bg-panel);
+}
+
+.app-tree::-webkit-scrollbar-thumb,
+.app-main::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb,
+pre::-webkit-scrollbar-thumb {
+    background: rgba(181, 175, 154, 0.34);
+    border: 2px solid var(--bg-panel);
+}
+
+.app-tree::-webkit-scrollbar-thumb:hover,
+.app-main::-webkit-scrollbar-thumb:hover {
+    background: rgba(136, 131, 111, 0.34);
+}
+
+.app-log-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.app-log-table tr:hover td {
+    background: var(--bg-hover);
+}
+
+.app-log-table td {
+    padding: 4px 12px 4px 0;
+    vertical-align: top;
+    border: 0;
+}
+
+.app-log-hash {
+    width: 70px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-link);
+    white-space: nowrap;
+}
+
+.app-log-date {
+    width: 130px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.app-log-subject {
+    width: auto;
+}
+
+.app-flash-success {
+    padding: 8px 12px;
+    background: #d8ecd0;
+    border: 1px solid #a3c794;
+    color: #2d5016;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.app-tree-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-flat);
+}
+
+.app-tree .app-tree-header h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.app-locale-form {
+    display: flex;
+    gap: 3px;
+}
+
+.app-locale-form button {
+    min-width: 0;
+    padding: 1px 4px;
+    font-size: 11px;
+}
+
+.app-locale-form button[aria-pressed="true"] {
+    background: var(--bg-selected);
+    color: var(--text-inverse);
+}
+
+.app-meta,
+.app-flash-error,
+.app-flash-warning {
+    overflow-wrap: anywhere;
+}
+
+.app-error-page {
+    grid-column: 1 / -1;
+}

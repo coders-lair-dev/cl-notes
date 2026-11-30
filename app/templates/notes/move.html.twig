@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'note.move.title'|trans({'path': path}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>{{ 'note.move.title'|trans({'path': path}) }}</small>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_view', path) }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        <form method="post" action="{{ notes_url('note_move', path) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('note_move_' ~ path) }}">
+
+            <p>
+                <label>{{ 'note.move.current_directory'|trans }}</label><br>
+                <code>{{ currentDirectory == '' ? 'directory.root'|trans : currentDirectory }}</code>
+            </p>
+
+            <p>
+                <label for="target_directory">{{ 'note.move.target_directory'|trans }}</label><br>
+                <input
+                    type="text"
+                    id="target_directory"
+                    name="target_directory"
+                    list="directories-list"
+                    style="width: 100%; max-width: 480px;"
+                    autofocus
+                    autocomplete="off"
+                    placeholder="{{ 'note.move.placeholder'|trans }}"
+                >
+                <datalist id="directories-list">
+                    {% for dir in allDirectories %}
+                        {# The text input strips carriage returns and line breaks from selected values. #}
+                        {% if dir is same as('') or ("\r" not in dir and "\n" not in dir and notes_url_or_null('directory_view', dir) is not null) %}
+                            <option value="{{ dir }}">{{ dir == '' ? 'directory.root'|trans : dir }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </datalist>
+            </p>
+            <p>
+                <small>
+                    {{ 'note.move.hint'|trans }}
+                </small>
+            </p>
+            <p>
+                <button type="submit">{{ 'action.move'|trans }}</button>
+            </p>
+        </form>
+    </main>
+{% endblock %}

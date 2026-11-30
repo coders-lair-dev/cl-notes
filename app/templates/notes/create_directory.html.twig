@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'directory.create.title'|trans({'path': parentPath == '' ? 'cl-notes' : parentPath}) }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-meta">
+            <small>
+                {{ 'directory.create.location'|trans }}
+                {% if parentPath == '' %}
+                    <a href="{{ path('notes_index') }}">cl-notes</a>
+                {% else %}
+                    <a href="{{ notes_url('directory_view', parentPath) }}">{{ parentPath }}</a>
+                {% endif %}
+            </small>
+            &nbsp;|&nbsp;
+            {% if parentPath == '' %}
+                <a href="{{ path('notes_index') }}">{{ 'action.cancel'|trans }}</a>
+            {% else %}
+                <a href="{{ notes_url('directory_view', parentPath) }}">{{ 'action.cancel'|trans }}</a>
+            {% endif %}
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        <form method="post" action="{{ notes_url('directory_create', parentPath) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('directory_create_' ~ parentPath) }}">
+
+            <p>
+                <label for="name">{{ 'directory.create.name'|trans }}</label><br>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    style="width: 100%; max-width: 480px;"
+                    autofocus
+                    required
+                >
+            </p>
+            <p>
+                <small>{{ 'action.spaces_hint'|trans({'underscore': '_'}) }}</small>
+            </p>
+            <p>
+                <button type="submit">{{ 'action.create'|trans }}</button>
+            </p>
+        </form>
+    </main>
+{% endblock %}

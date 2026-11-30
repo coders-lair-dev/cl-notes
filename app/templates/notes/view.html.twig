@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ path }} - cl-notes{% endblock %}
+
+{% block stylesheets %}
+    {% if not isMarkdown %}
+        <link rel="stylesheet" href="{{ asset('css/source.css') }}">
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {% if not isMarkdown %}
+        <script src="{{ asset('js/prism.min.js') }}"></script>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-header">
+            <div class="app-meta">
+                <small>{{ path }}</small>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_edit', path) }}">{{ 'action.edit'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_rename_form', path) }}">{{ 'action.rename'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_move_form', path) }}">{{ 'action.move'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_source', path) }}">{{ 'action.source'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_raw', path) }}">{{ 'action.raw'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_raw', path, {download: 1}) }}">{{ 'action.download'|trans }}</a>
+                &nbsp;|&nbsp;
+                <a href="{{ notes_url('note_delete_form', path) }}">{{ 'action.delete'|trans }}</a>
+            </div>
+            <div class="app-meta-secondary">
+                <small>
+                    {{ sizeFormatted }}
+                    &nbsp;·&nbsp;
+                    {{ 'metadata.modified'|trans({'date': mtime|date('Y-m-d H:i')}) }}
+                </small>
+            </div>
+        </div>
+        {% include 'notes/_warnings.html.twig' %}
+
+        {% if isMarkdown %}
+            <article>
+                {{ html|raw }}
+            </article>
+        {% else %}
+            <article class="app-source">
+                <pre><code class="language-{{ extension }}">{{ content }}</code></pre>
+            </article>
+        {% endif %}
+    </main>
+{% endblock %}

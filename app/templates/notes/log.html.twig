@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'git.title'|trans }} - cl-notes{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main">
+        <div class="app-header">
+            <div class="app-meta">
+                <small>{{ 'git.title'|trans }}</small>
+                &nbsp;|&nbsp;
+                <a href="{{ path('notes_index') }}">{{ 'action.back_to_notes'|trans }}</a>
+            </div>
+            <div class="app-meta-secondary">
+                <small>
+                    {% if hasRemote %}
+                        {{ 'git.remote_configured'|trans }}
+                        {% if unpushedCount is not null and unpushedCount > 0 %}
+                            &nbsp;·&nbsp; {{ 'git.unpushed_count'|trans({'count': unpushedCount}) }}
+                        {% else %}
+                            &nbsp;·&nbsp; {{ 'git.up_to_date'|trans }}
+                        {% endif %}
+                    {% else %}
+                        {{ 'git.remote_unconfigured'|trans }}
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        {% include 'notes/_flash.html.twig' with {category: 'success'} only %}
+        {% include 'notes/_flash.html.twig' with {category: 'error'} only %}
+
+        {% if hasRemote %}
+            <form method="post" action="{{ path('git_push') }}" style="margin: 16px 0;">
+                <input type="hidden" name="_token" value="{{ csrf_token('git_push') }}">
+                <button type="submit"
+                        {% if unpushedCount is not null and unpushedCount == 0 %}disabled{% endif %}>
+                    {{ 'git.push.action'|trans }}
+                </button>
+            </form>
+        {% endif %}
+
+        {% if commits is empty %}
+            <p><em>{{ 'git.empty'|trans }}</em></p>
+        {% else %}
+            <table class="app-log-table">
+                <tbody>
+                {% for commit in commits %}
+                    <tr>
+                        <td class="app-log-hash">{{ commit.hash }}</td>
+                        <td class="app-log-date">{{ commit.date|date('Y-m-d H:i') }}</td>
+                        <td class="app-log-subject">{{ commit.subject }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </main>
+{% endblock %}

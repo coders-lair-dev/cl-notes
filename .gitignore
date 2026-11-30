@@ -1,0 +1,40 @@
+# Working notes
+/notes/
+
+# Local environment and Compose overrides
+.env
+.env.local
+.env.*.local
+.env.local.php
+/app/.env.dev
+/app/.env.prod
+/app/.env.test
+/compose.override.yml
+/compose.override.yaml
+/docker-compose.override.yml
+/docker-compose.override.yaml
+
+# Symfony and Composer
+/app/var/
+/app/vendor/
+/app/config/reference.php
+/app/config/schema.json
+/app/public/bundles/
+/app/.phpunit.result.cache
+/app/composer.phar
+/app/auth.json
+
+# Local tooling
+/AGENTS.md
+/.idea/
+/.vscode/
+*.iml
+
+# Local files and diagnostics
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+/diagnostics/
+/tmp/

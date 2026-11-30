@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% import 'notes/_tree.html.twig' as tree_macros %}
+
+{% block title %}{{ 'note.source.title'|trans({'path': path}) }} - cl-notes{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/source.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/prism.min.js') }}"></script>
+{% endblock %}
+
+{% block body %}
+    <nav class="app-tree">
+        {{ tree_macros.header() }}
+        {{ tree_macros.render(tree, activePath ?? '') }}
+    </nav>
+
+    <main class="app-main app-source">
+        <div class="app-meta">
+            <small>{{ 'note.source.title'|trans({'path': path}) }}</small>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_view', path) }}">{{ 'action.view'|trans }}</a>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_edit', path) }}">{{ 'action.edit'|trans }}</a>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_raw', path) }}">{{ 'action.raw'|trans }}</a>
+            &nbsp;|&nbsp;
+            <a href="{{ notes_url('note_raw', path, {download: 1}) }}">{{ 'action.download'|trans }}</a>
+        </div>
+
+        <pre><code class="language-markdown">{{ content }}</code></pre>
+    </main>
+{% endblock %}
